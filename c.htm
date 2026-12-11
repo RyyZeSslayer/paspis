@@ -397,29 +397,77 @@
 					var schedule = isMonday ? BELLS[1] : BELLS[2];
 
 					if (isMonday) {
-						var lessons = [];
+						// Собираем все реально существующие пары с их номерами и текстом
+						var lessonsMap = {};
 						blockRows.forEach(function (r) {
 							var paraCell = Array.from(r.querySelectorAll("td.hd")).find(c => !c.hasAttribute("rowspan"));
 							if (!paraCell) return;
+
 							var discCell = r.querySelector("td.ur, td.urlt, td.vp");
-							if (discCell) lessons.push({ discHtml: discCell.innerHTML });
+							if (discCell) {
+								var text = discCell.textContent;
+								// Пытаемся определить, к какому слоту относится пара (1-я или 6-я — это кур. час)
+								// Обычные пары имеют номера 1, 2, 3, 4, 5, 6 (в исходнике могут быть сдвинуты)
+								// Нам важно знать, есть ли вообще пара в этой строке.
+								// На скриншоте видно, что пары 1 и 2 есть. Значит, мы запишем их.
+								// Запишем все пары в массив в порядке их следования
+								lessonsMap[Object.keys(lessonsMap).length] = { discHtml: discCell.innerHTML, text: text };
+							}
 						});
 
-						// === НОВАЯ ПРОВЕРКА ===
-						// Если пар нет вообще, не трогаем этот понедельник
-						if (lessons.length === 0) {
+						var lessons = Object.values(lessonsMap);
+						var isOnlyRazgovory = lessons.length === 1 && /Разговоры о важном/i.test(lessons[0].text);
+
+						if (isOnlyRazgovory) {
+							var firstRow = blockRows[0];
+							var lastRow = blockRows[blockRows.length - 1];
+							var paraCell = firstRow.cells[1];
+							var lastParaCell = lastRow.cells[0];
+							var firstMatch = paraCell ? paraCell.textContent.match(/\d+/) : null;
+							var lastMatch = lastParaCell ? lastParaCell.textContent.match(/\d+/) : null;
+
+							var colspanSum = 0;
+							for (var c = 2; c < firstRow.cells.length; c++) {
+								colspanSum += parseInt(firstRow.cells[c].getAttribute("colspan") || "1", 10);
+							}
+							while (firstRow.cells.length > 2) firstRow.deleteCell(2);
+
+							if (paraCell && firstMatch && lastMatch) {
+								paraCell.textContent = firstMatch[0] + "-" + lastMatch[0];
+							}
+
+							headerCell.setAttribute("rowspan", "1");
+							firstRow.classList.add("print-empty-row");
+
+							var emptyCell = document.createElement("td");
+							emptyCell.className = "no";
+							emptyCell.colSpan = colspanSum || 1;
+							emptyCell.style.textAlign = "center";
+							emptyCell.innerHTML = "<b>&mdash; пусто &mdash;</b>";
+							firstRow.appendChild(emptyCell);
+
+							for (var r2 = 1; r2 < blockRows.length; r2++) {
+								if (blockRows[r2].parentNode) blockRows[r2].remove();
+							}
+
 							i += span;
 							continue;
 						}
-						// ======================
 
 						var finalLessons = [
-							{ isKur: true, time: schedule[1], discHtml: lessons[0] ? lessons[0].discHtml : "&nbsp;" },
+							{
+								isKur: true,
+								time: schedule[1],
+								discHtml: (lessons[0] && /Разговоры о важном/i.test(lessons[0].text)) ? lessons[0].discHtml : "&nbsp;",
+								isEmptyDisc: !(lessons[0] && /Разговоры о важном/i.test(lessons[0].text))
+							},
 							{ num: 1, time: schedule[2], discHtml: lessons[1] ? lessons[1].discHtml : "&nbsp;", isEmptyDisc: !lessons[1] },
 							{ num: 2, time: schedule[3], discHtml: lessons[2] ? lessons[2].discHtml : "&nbsp;", isEmptyDisc: !lessons[2] },
 							{ num: 3, time: schedule[4], discHtml: lessons[3] ? lessons[3].discHtml : "&nbsp;", isEmptyDisc: !lessons[3] },
 							{ num: 4, time: schedule[5], discHtml: lessons[4] ? lessons[4].discHtml : "&nbsp;", isEmptyDisc: !lessons[4] },
-							{ isKur: true, time: schedule[6], discHtml: lessons[0] ? lessons[0].discHtml : "&nbsp;" },
+
+							{ isKur: true, time: schedule[6], discHtml: (lessons[0] && /Разговоры о важном/i.test(lessons[0].text)) ? lessons[0].discHtml : "&nbsp;", isEmptyDisc: !(lessons[0] && /Разговоры о важном/i.test(lessons[0].text)) },
+
 							{ num: 5, time: schedule[7], discHtml: lessons[5] ? lessons[5].discHtml : "&nbsp;", isEmptyDisc: !lessons[5] },
 							{ num: 6, time: schedule[8], discHtml: lessons[6] ? lessons[6].discHtml : "&nbsp;", isEmptyDisc: !lessons[6] }
 						];
@@ -436,15 +484,18 @@
 							}
 
 							var pCell = document.createElement("td");
-							var timeInPara = "<div class='para-time'>" + lesson.time.start + "–" + lesson.time.end + "</div>";
-							if (lesson.isEmptyDisc) {
-								timeInPara = "";
-							}
 							pCell.className = "hd";
 							pCell.align = "center";
-							pCell.innerHTML = lesson.isKur
-								? "Кур. час<br><div class='para-time'>" + lesson.time.start + "–" + lesson.time.end + "</div>"
-								: lesson.num + timeInPara;
+
+							// ВОТ ТУТ ГЛАВНОЕ ИСПРАВЛЕНИЕ: пишем время только если есть дисциплина
+							if (lesson.isKur) {
+								pCell.innerHTML = "Кур. час<br><span>" + lesson.time.start + "–" + lesson.time.end + "</span>";
+							} else {
+								pCell.innerHTML = lesson.num;
+								if (!lesson.isEmptyDisc) {
+									pCell.innerHTML += "<div class='para-time'>" + lesson.time.start + "–" + lesson.time.end + "</div>";
+								}
+							}
 							targetRow.appendChild(pCell);
 
 							var dCell = document.createElement("td");
@@ -458,6 +509,7 @@
 						headerCell.setAttribute("rowspan", finalLessons.length);
 
 					} else {
+						// Остальные дни (без изменений)
 						var validRows = [];
 						blockRows.forEach(function (r) {
 							var paraCell = Array.from(r.querySelectorAll("td.hd")).find(c => !c.hasAttribute("rowspan"));
@@ -483,10 +535,18 @@
 				}
 			})();
 
-			// 7. Удаление 2 и 3 tbody
+			// 7. Удаление 2 и 3 tbody (только для страниц с расписанием)
 			(function () {
 				var table = document.querySelector("table.inf");
 				if (!table) return;
+
+				// Проверяем заголовок h1, чтобы понять, это список или расписание
+				var h1 = document.querySelector(".lrg2 h1");
+				var isListPage = h1 && / по /i.test(h1.textContent);
+
+				// Если это страница со списком — ничего не удаляем
+				if (isListPage) return;
+
 				var tbodies = table.querySelectorAll("tbody");
 				if (tbodies[2]) tbodies[2].remove();
 				if (tbodies[1]) tbodies[1].remove();
@@ -542,5 +602,7 @@
 				}
 			})();
 		</script>
+
+
 </body>
 </html>
