@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<meta http-equiv="Content-Language" content="ru">
+	<meta http-equiv=Content-Type content="text/html; charset=windows-1251">
+	<title>Расписание КИТиС</title>
+	<meta name="viewport" content="width=device-width, initial-scale=0.6, maximum-scale=1.0">
+	<link rel="stylesheet" type="text/css" href="style.css">
+</head>
+
+<body>
+
+<div class="sticky-head">
+	<div class="head-inner">
+		<div class="head-top">
+			<img class="head-logo" src="images/logo.png" alt="КИТиС">
+			<div class="head-slot" aria-hidden="true"></div>
+		</div>
+		<nav class="tabs">
+			<span class="cur" data-tab="index" href="index.htm">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+				<span class="lbl">Главная</span>
+			</span>
+			<a data-tab="bells"  href="bells.htm">
+				<svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+					<circle cx="12" cy="13" r="8" />
+					<path d="M12 9v4l2.5 1.5" />
+					<path d="M5 3 2 6" />
+					<path d="m22 6-3-3" />
+					<path d="m6.38 18.7-1.7 1.7" />
+					<path d="m17.64 18.7 1.7 1.7" />
+				</svg>
+				<span class="lbl">Звонки</span>
+			</a>
+			<a data-tab="week" href="cg.htm">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M16 14h.01"></path></svg>
+				<span class="lbl">Неделя</span>
+			</a>
+			<a data-tab="event" href="e.htm" style="text-align: center">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+				<span class="lbl">События на <br><span id="month"></span></span>
+			</a>
+			<a data-tab="totals" href="vg.htm">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
+				<span class="lbl">Итоги</span>
+			</a>
+		</nav>
+	</div>
+</div>
+
+<script>
+// Начальная страница учитывает настройки вкладок (--tab-* в начале style.css):
+// - если вкладка "Расписание" скрыта, сразу открывается первая из видимых вкладок;
+// - описания скрытых вкладок на этой странице не показываются.
+(function(){
+	var tabs = document.querySelectorAll("nav.tabs [data-tab]");
+	var hidden = [], first = null, indexHidden = false;
+	for (var i = 0; i < tabs.length; i++){
+		var tab = tabs[i], key = tab.getAttribute("data-tab");
+		if (getComputedStyle(tab).display === "none") {
+			hidden.push(key);
+			if (key === "index") indexHidden = true;
+		} else if (!first && key !== "index" && tab.tagName === "A") {
+			first = tab;
+		}
+	}
+	if (indexHidden && first) { location.replace(first.href); return; }
+	if (hidden.length) {
+		var css = "";
+		for (var j = 0; j < hidden.length; j++) css += '[data-tab-info="' + hidden[j] + '"]{ display: none !important; }';
+		var st = document.createElement("style");
+		st.textContent = css;
+		document.head.appendChild(st);
+	}
+})();
+</script>
+
+<div class="lrg">
+
+	<div class=lrg2>
+	
+		<style>
+			.lrg2 h1 {
+				font-weight: 900;
+			}
+
+			p, li {
+				font-size: var(--fs-h1);
+				font-weight: 600;
+			}
+		</style>
+
+		<h1>Расписание учебных занятий</h1>
+
+		<p style="font-size: var(--fs-h1);">Для просмотра расписания нажмите на гиперссылки, расположенные в <b>верхней части страницы</b>. Ниже будет пояснено их назначение.</p>
+
+		<ul>
+		<li data-tab-info="week"><b>Неделя</b> – текущее расписание на несколько дней. Текущее расписание – это фактическое расписание по которому работает учебное заведение. Текущее расписание получается путем копирования основного расписания нужное количество раз. Затем в текущее расписание вносятся все необходимые изменения, связанные с отсутствием (болезнь, командировка) преподавателей и др. Таким образом, текущее расписание – это основное с изменениями.</li>
+		<li data-tab-info="totals"><b>Итоги</b> – итоги по выполнению нагрузки. Особенно актуально для учебных заведений, в которых ведется учет фактически проведенных учебных занятий. С помощью гиперссылок на странице итогов можно открыть Журнал занятий, где каждая строка – это одно занятие. Данный режим позволяет проверить правильность заполнения классного журнала.</li>
+		</ul>
+
+		<hr>
+
+		<div class="copy">
+			<span>Copyright © 2002-2026 &middot;</span>
+		</div>
+
+	</div>
+</div>
+<script>
+	(function () {
+		var months = ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"];
+		var month = new Date().getMonth();
+		document.getElementById("month").textContent = months[month];
+	})()
+</script>
+
+<script>
+(function(){
+	const BELLS = {
+		1: [ // понедельник
+			{start:"08:15", end:"08:25", label:"подъём флага"},
+			{start:"08:30", end:"09:00", label:"кураторский час"},
+			{start:"09:10", end:"10:30", label:"1 пара"},
+			{start:"10:40", end:"12:00", label:"2 пара"},
+			{start:"12:20", end:"13:40", label:"3 пара"},
+			{start:"13:50", end:"15:10", label:"4 пара"},
+			{start:"15:20", end:"15:50", label:"кураторский час"},
+			{start:"16:00", end:"17:20", label:"5 пара"},
+			{start:"17:30", end:"18:50", label:"6 пара"}
+		],
+		2: [ // вторник–суббота
+			{start:"08:30", end:"10:00", label:"1 пара"},
+			{start:"10:10", end:"11:40", label:"2 пара"},
+			{start:"12:10", end:"13:40", label:"3 пара"},
+			{start:"13:50", end:"15:20", label:"4 пара"},
+			{start:"15:30", end:"17:00", label:"5 пара"},
+			{start:"17:10", end:"18:40", label:"6 пара"}
+		]
+	};
+
+	const slot = document.querySelector(".head-slot");
+	if (!slot) return;
+
+	const left   = document.createElement("div"); left.className = "slot-left";
+	const clock  = document.createElement("div"); clock.id  = "clock";
+	const date   = document.createElement("div"); date.id   = "date";
+	const right  = document.createElement("div"); right.className = "slot-right";
+	const status = document.createElement("div"); status.id = "status";
+	const bar    = document.createElement("div"); bar.id    = "bar";
+	const fill   = document.createElement("div"); fill.id   = "bar-fill";
+
+	left.append(clock, date);
+	right.append(status);
+	slot.append(left, right, bar);
+	bar.append(fill);
+
+	const pad = n => String(n).padStart(2, "0");
+	const toMin = t => { const [h,m] = t.split(":").map(Number); return h*60+m; };
+
+	// склонение: 1 час, 2 часа, 5 часов
+	function plural(n, one, few, many){
+		const n10 = n % 10, n100 = n % 100;
+		if (n10 === 1 && n100 !== 11) return one;
+		if (n10 >= 2 && n10 <= 4 && (n100 < 10 || n100 >= 20)) return few;
+		return many;
+	}
+
+	// "2 часа 21 минута", "1 час", "45 минут", "0 минут"
+	function humanMin(total){
+		total = Math.max(0, Math.round(total));
+		const h = Math.floor(total / 60);
+		const m = total % 60;
+		const parts = [];
+		if (h > 0) parts.push(h + " " + plural(h, "час", "часа", "часов"));
+		if (m > 0) parts.push(m + " " + plural(m, "минута", "минуты", "минут"));
+		return parts.length ? parts.join(" ") : "0 минут";
+	}
+
+	// порядковое для пар: 1-й, 2-й, 3-й, 4-й, 5-й
+	function paraLabel(n){
+		if (n === 1) return "1-й пары";
+		if (n === 2) return "2-й пары";
+		if (n === 3) return "3-й пары";
+		if (n === 4) return "4-й пары";
+		if (n === 5) return "5-й пары";
+		if (n === 6) return "6-й пары";
+		return n + "-й пары";
+	}
+
+	const WEEK = ["Воскресенье","Понедельник","Вторник","Среда","Четверг","Пятница","Суббота"];
+	
+	let fake = null;
+	window.__setFakeTime = (hhmm) => {
+		if (!hhmm) { fake = null; return; }
+		const [h,m] = hhmm.split(":").map(Number);
+		const d = new Date();
+		d.setHours(h, m, 0, 0);
+		fake = d;
+	};
+	const q = new URLSearchParams(location.search).get("now");
+	if (q) window.__setFakeTime(q);
+
+	function update(){
+		const d = fake ? new Date(fake) : new Date();
+		const h = d.getHours(), m = d.getMinutes();
+		const day = d.getDay();
+		const nowSec = h*3600 + m*60 + d.getSeconds();
+
+		clock.textContent = pad(h) + ":" + pad(m);
+		date.textContent  = WEEK[day] + " " + pad(d.getDate()) + "." +
+		                    pad(d.getMonth()+1) + "." + String(d.getFullYear()).slice(-2);
+
+		if (day === 0){
+			status.textContent = "воскресенье — выходной";
+			fill.style.width = "0%";
+			return;
+		}
+		const schedule = BELLS[day === 1 ? 1 : 2];
+
+		for (let i = 0; i < schedule.length; i++){
+			const b = schedule[i];
+			const s0 = toMin(b.start)*60, e0 = toMin(b.end)*60;
+
+			if (nowSec >= s0 && nowSec < e0){
+				status.textContent = `идёт ${b.label} · до ${b.end}`;
+				const pct = ((nowSec - s0) / (e0 - s0)) * 100;
+				fill.style.width = Math.max(0, Math.min(100, pct)) + "%";
+				return;
+			}
+			if (nowSec < s0){
+				// аккуратный номер пары: "1 пара" -> "1-й пары"
+				const num = parseInt(b.label, 10);
+				const label = isNaN(num) ? b.label : paraLabel(num);
+				status.textContent = `до ${label} ${humanMin((s0 - nowSec) / 60)}`;
+				const prevEnd = i > 0 ? toMin(schedule[i-1].end)*60 : 0;
+				const span = s0 - prevEnd;
+				const pct = span > 0 ? ((nowSec - prevEnd) / span) * 100 : 0;
+				fill.style.width = Math.max(0, Math.min(100, pct)) + "%";
+				return;
+			}
+		}
+		status.textContent = "пары закончились";
+		fill.style.width = "100%";
+	}
+	update();
+	setInterval(update, 1000);
+})();
+</script>
+</body>
+</html>

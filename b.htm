@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta http-equiv="Content-Language" content="ru">
+<meta http-equiv=Content-Type content="text/html; charset=windows-1251">
+<title>Расписание КИТиС</title>
+<meta name="viewport" content="width=device-width, initial-scale=0.6, maximum-scale=1.0">
+
+<link rel="stylesheet" type="text/css" href="style.css">
+
+</head>
+
+<body>
+<script>
+
+<div class="sticky-head">
+<div class="head-inner">
+	<nav class="tabs">
+			<a data-tab="index" href="index.htm">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+				<span class="lbl">Главная</span>
+			</a>
+			<a data-tab="bells" href="bells.htm">
+				<svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+					<circle cx="12" cy="13" r="8" />
+					<path d="M12 9v4l2.5 1.5" />
+					<path d="M5 3 2 6" />
+					<path d="m22 6-3-3" />
+					<path d="m6.38 18.7-1.7 1.7" />
+					<path d="m17.64 18.7 1.7 1.7" />
+				</svg>
+				<span class="lbl">Звонки</span>
+			</a>
+			<a data-tab="week" href="cg.htm">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M16 14h.01"></path></svg>
+				<span class="lbl">Неделя</span>
+			</a>
+			<a data-tab="event" href="e.htm">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+				<span class="lbl">События на <span id="month"></span></span>
+			</a>
+			<a data-tab="totals" href="vg.htm">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
+				<span class="lbl">Итоги</span>
+			</a>
+		</nav>
+
+	<div class="subnav">
+		<a data-subtab="groups" href="bg.htm">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+			<span class="lbl">Группы</span>
+		</a>
+		<a data-subtab="teachers" href="bp.htm">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><polyline points="17 11 19 13 23 9"></polyline></svg>
+			<span class="lbl">Преподаватели</span>
+		</a>
+		<a data-subtab="rooms" href="ba.htm">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"></rect><path d="M10 9h.01"></path><path d="M10 13h.01"></path></svg>
+			<span class="lbl">Аудитории</span>
+		</a>
+	</div>
+
+</div>
+
+<div class="lrg">
+
+	<div class=lrg2>
+
+		<!-- Заголовок -->
+
+		<!-- границы таблицы: чтобы отключить, class="inf no-borders" -->
+		<div class="table-wrap">
+		<table border="0" width="100%" class=inf cellspacing=1>
+		<!-- Таблица -->
+		</table>
+		</div>
+
+		<script>
+		(function(){
+			var h1 = document.querySelector(".lrg2 h1");
+			if (!h1) return;
+
+			var h1Text = h1.textContent.trim();
+			var BASE_TEXT = "Основное расписание";
+
+			h1.textContent = "";
+			var wrap = document.createElement("span");
+			wrap.textContent = BASE_TEXT;
+			h1.appendChild(wrap);
+
+			var categories = [
+				{ test: /групп/i,        dative: "группам",        genitive: "группы" },
+				{ test: /преподавател/i, dative: "преподавателям", genitive: "преподавателя" },
+				{ test: /аудитор/i,      dative: "аудиториям",     genitive: "аудитории" }
+			];
+
+			var entityMatch = h1Text.match(/^(Группа|Преподаватель|Аудитория)\s*:\s*(.+)$/i);
+			if (entityMatch) {
+				var entityCat = null;
+				for (var i = 0; i < categories.length; i++){
+					if (categories[i].test.test(entityMatch[1])) { entityCat = categories[i]; break; }
+				}
+				if (entityCat) {
+					wrap.appendChild(document.createTextNode(" для " + entityCat.genitive + " "));
+					var eb = document.createElement("b");
+					eb.textContent = entityMatch[2].trim();
+					wrap.appendChild(eb);
+				}
+				return;
+			}
+
+			var cat = null;
+			for (var j = 0; j < categories.length; j++){
+				if (categories[j].test.test(h1Text)) { cat = categories[j]; break; }
+			}
+			if (!cat) return;
+
+			wrap.appendChild(document.createTextNode(" по "));
+			var b = document.createElement("b");
+			b.textContent = cat.dative;
+			wrap.appendChild(b);
+
+			var subnav = document.querySelector(".subnav");
+			if (subnav) {
+				subnav.querySelectorAll("a").forEach(function(a){
+					var lbl = a.querySelector(".lbl");
+					if (lbl && cat.test.test(lbl.textContent)) {
+						var span = document.createElement("span");
+						span.className = "cur";
+						span.innerHTML = a.innerHTML;
+						a.replaceWith(span);
+					}
+				});
+			}
+		})();
+		</script>
+
+		<script>
+		document.querySelectorAll("table.inf td.ur:first-child, table.inf td.vp:first-child, table.inf td.nul:first-child, table.inf td.no:first-child").forEach(function(td){
+			if (td.children.length === 0) {
+				td.textContent = td.textContent.replace(/\.\s*$/, "").trim();
+			}
+		});
+		</script>
+	<script>
+	(function(){
+		var table = document.querySelector("table.inf");
+		if (!table) return;
+		var rows = table.rows, mainRow = null, splitRow = null, limit = Math.min(rows.length, 6);
+		for (var i = 0; i < limit; i++){
+			var r = rows[i];
+			if (r.cells.length >= 2 && r.cells[1].textContent.trim() === "Пара") {
+				mainRow = r;
+			} else if (r.cells.length >= 3 && r.cells[0].textContent.trim() === "" &&
+					   /^\d+$/.test(r.cells[2].textContent.trim())) {
+				splitRow = r;
+			}
+		}
+		var weekLabel = null;
+		if (mainRow) {
+			var last = mainRow.cells[mainRow.cells.length - 1];
+			weekLabel = last.textContent.trim();
+			last.textContent = "Дисциплина";
+			last.style.textAlign = "center";
+		}
+		if (splitRow && mainRow && splitRow.rowIndex < mainRow.rowIndex) {
+			mainRow.parentNode.insertBefore(splitRow, mainRow.nextSibling);
+		}
+		// Если в объединённой ячейке было название недели ("Неделя 1" / "Неделя 2"),
+		// сохраняем его отдельной строкой сразу после строки с "1"/"2" (подгруппы),
+		// чтобы информация не терялась при переименовании ячейки в "Дисциплина".
+		if (mainRow && weekLabel && /^Неделя/i.test(weekLabel)) {
+			var weekRow = document.createElement("tr");
+			var last2 = mainRow.cells[mainRow.cells.length - 1];
+			for (var c = 0; c < mainRow.cells.length - 1; c++){
+				var srcCell = mainRow.cells[c];
+				var td = document.createElement("td");
+				td.className = srcCell.className;
+				var w = srcCell.getAttribute("width");
+				if (w) td.setAttribute("width", w);
+				td.innerHTML = "&nbsp;";
+				weekRow.appendChild(td);
+			}
+			var weekTd = document.createElement("td");
+			weekTd.className = last2.className;
+			var cs = last2.getAttribute("colspan");
+			if (cs) weekTd.setAttribute("colspan", cs);
+			var lw = last2.getAttribute("width");
+			if (lw) weekTd.setAttribute("width", lw);
+			weekTd.textContent = weekLabel;
+			weekRow.appendChild(weekTd);
+			var afterRow = (splitRow && splitRow.parentNode) ? splitRow : mainRow;
+			afterRow.parentNode.insertBefore(weekRow, afterRow.nextSibling);
+		}
+	})();
+	</script>
+
+	<script>
+	(function(){
+		var table = document.querySelector("table.inf");
+		if (!table) return;
+		var rows = Array.prototype.slice.call(table.rows);
+		var i = 0;
+		while (i < rows.length) {
+			var row = rows[i];
+			var headerCell = row.cells.length ? row.cells[0] : null;
+			var isBlockStart = headerCell && headerCell.classList.contains("hd") && headerCell.hasAttribute("rowspan");
+			if (isBlockStart) {
+				var span = parseInt(headerCell.getAttribute("rowspan"), 10) || 1;
+				var blockRows = rows.slice(i, i + span);
+				var hasLesson = blockRows.some(function(r){
+					return r.querySelector("td.ur, td.urlt, td.vp") !== null;
+				});
+				if (!hasLesson && span > 1) {
+					var firstRow = blockRows[0];
+					var lastRow = blockRows[blockRows.length - 1];
+					var paraCell = firstRow.cells[1];
+					var lastParaCell = lastRow.cells[0];
+					var firstMatch = paraCell ? paraCell.textContent.match(/\d+/) : null;
+					var lastMatch = lastParaCell ? lastParaCell.textContent.match(/\d+/) : null;
+
+					var colspanSum = 0;
+					for (var k = 2; k < firstRow.cells.length; k++){
+						colspanSum += parseInt(firstRow.cells[k].getAttribute("colspan") || "1", 10);
+					}
+					while (firstRow.cells.length > 2) {
+						firstRow.deleteCell(2);
+					}
+					if (paraCell && firstMatch && lastMatch) {
+						paraCell.textContent = firstMatch[0] + "-" + lastMatch[0];
+					}
+					headerCell.setAttribute("rowspan", "1");
+					firstRow.classList.add("print-empty-row");
+					var emptyCell = document.createElement("td");
+					emptyCell.className = "no";
+					emptyCell.colSpan = colspanSum || 1;
+					emptyCell.style.textAlign = "center";
+					emptyCell.innerHTML = "<b>&mdash; пусто &mdash;</b>";
+					firstRow.appendChild(emptyCell);
+					for (var r = 1; r < blockRows.length; r++){
+						var rr = blockRows[r];
+						if (rr.parentNode) rr.parentNode.removeChild(rr);
+					}
+				}
+				i += span;
+			} else {
+				i += 1;
+			}
+		}
+	})();
+	</script>
+
+	<script>
+	(function(){
+		var table = document.querySelector("table.inf");
+		if (!table) return;
+		Array.prototype.forEach.call(table.rows, function(row){
+			if (row.cells.length === 1 && row.cells[0].classList.contains("hd0")) {
+				row.classList.add("print-sep-row");
+			}
+		});
+	})();
+	</script>
+
+	<script>
+	(function(){
+		var table = document.querySelector("table.inf");
+		if (!table) return;
+		var rows = Array.prototype.slice.call(table.rows);
+		var newBodies = [];
+		var i = 0;
+		while (i < rows.length) {
+			var row = rows[i];
+			var headerCell = row.cells.length ? row.cells[0] : null;
+			var isBlockStart = headerCell && headerCell.classList.contains("hd") && headerCell.hasAttribute("rowspan");
+			var tbody = document.createElement("tbody");
+			if (isBlockStart) {
+				var span = parseInt(headerCell.getAttribute("rowspan"), 10) || 1;
+				var blockRows = rows.slice(i, i + span);
+				tbody.className = "print-block";
+				blockRows.forEach(function(r){ tbody.appendChild(r); });
+				i += span;
+			} else {
+				tbody.appendChild(row);
+				i += 1;
+			}
+			newBodies.push(tbody);
+		}
+		while (table.firstChild) { table.removeChild(table.firstChild); }
+		newBodies.forEach(function(tb){ table.appendChild(tb); });
+	})();
+	</script>
+
+
+
+		<div class=ref>
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+			<!-- Обновлено -->
+		</div>
+
+		<hr>
+
+		<div class="copy">
+			<span>Copyright © 2002-2026 &middot;</span>
+		</div>
+
+	</div>
+</div>
+
+<script>
+	(function () {
+		var months = ["январе", "феврале", "марте", "апреле", "мае", "июне", "июле", "августе", "сентябре", "октябре", "ноябре", "декабре"];
+		var month = new Date().getMonth();
+		document.getElementById("month").textContent = months[month];
+	})()
+</script>
+</body>
+</html>
