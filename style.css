@@ -1,36 +1,31 @@
 /* ============================================================
-   ПАНЕЛЬ УПРАВЛЕНИЯ ТАБАМИ. on - ПОКАЗЫВАТЬ/ВКЛЮЧИТЬ, off - СКРЫВАТЬ/ВЫКЛЮЧИТЬ.
+   НАСТРОЙКИ ОТОБРАЖЕНИЯ ШАПКИ
    ============================================================ */
 :root {
-	/* Глобальные переключатели вкладок */
 	--tab-index: on;
 	--tab-day: on;
 	--tab-week: on;
 	--tab-main: on;
 	--tab-totals: on;
 
-	/* Разделы под вкладками */
 	--subtab-groups: on;
 	--subtab-teachers: on;
 	--subtab-rooms: on;
 }
 
-
 /* ============================================================
-   ПАЛИТРА
+   ПАЛИТРА И ПЕРЕМЕННЫЕ
    ============================================================ */
 :root {
-	/* Основные акценты */
+	/* Основные цвета */
 	--color-primary: #37474F;
 	--color-primary-hover: #E65100;
 	--color-primary-soft: #FFE0B2;
 	--color-primary-softer: #FFF3E0;
 	--color-primary-bg: #FFF8E1;
-
-	/* График */
 	--color-graf-green: #00B714;
 
-	/* Нейтральные */
+	/* Нейтральные цвета */
 	--color-text: #263238;
 	--color-text-strong: #1C262B;
 	--color-text-muted: #546E7A;
@@ -39,68 +34,28 @@
 	--color-border-light: #CFD8DC;
 	--color-bg-page: #FFFFFF;
 	--color-bg-neutral: #ECEFF1;
-	--color-bg-neutral-2: #F5F7F8;
 
-	/* Опасные акценты */
-	--color-danger: var(--color-red, #E11D48);
+	/* Опасные цвета */
+	--color-danger: #E11D48;
 	--color-danger-bg: #FFEBEE;
 	--color-danger-soft: #FFCDD2;
-
-	/* Прочее */
 	--white: #FFFFFF;
-	--ink: var(--color-text);
-	--ink-dark: var(--color-text-strong);
-	--muted: var(--color-text-muted);
-	--muted-2: var(--color-text-soft);
-	--border: var(--color-border);
-	--shadow: 0 0.625rem 1.875rem rgba(38, 50, 56, .16);
+
+	/* Тени */
 	--shadow-tabs: 0 0.125rem 0.5rem rgba(38, 50, 56, .18);
 
-	/* Обратная совместимость со старыми именами */
-	--amber-700: var(--color-primary);
-	--amber-500: var(--color-primary-hover);
-	--amber-200: var(--color-primary-soft);
-	--amber-100: var(--color-primary-softer);
-	--amber-50: var(--color-primary-bg);
-	--slate-700: var(--color-text-strong);
-	--slate-500: var(--color-text-muted);
-	--slate-400: var(--color-text-soft);
-	--slate-200: var(--color-border-light);
-	--slate-100: var(--color-bg-neutral);
-	--blue-700: var(--color-primary);
-	--blue-500: var(--color-primary-hover);
-	--blue-200: var(--color-primary-soft);
-	--blue-150: var(--color-border-light);
-	--blue-100: var(--color-primary-softer);
-	--blue-50: var(--color-primary-bg);
-	--red-600: var(--color-danger);
-	--red-100: var(--color-danger-bg);
-
-	/* ============================================================
-	   РАЗМЕРЫ ШРИФМОВ (все в rem, базируются на 16px)
-	   ============================================================ */
+	/* Размеры шрифтов */
 	--fs-base: clamp(1rem, 1.2vw, 1.125rem);
-	/* body: 16px → 18px */
 	--fs-h1: clamp(1.125rem, 1.5vw, 1.375rem);
-	/* h1: 18px → 22px */
 	--fs-small: clamp(0.875rem, 1vw, 1rem);
-	/* таблицы, подписи: 14px → 16px */
 	--fs-xs: clamp(0.75rem, 0.8vw, 0.875rem);
-	/* мелкие метки: 12px → 14px */
 	--fs-lg: clamp(1rem, 1.3vw, 1.1875rem);
-	/* вкладки, кнопки: 16px → 19px */
 	--fs-xl: clamp(1.25rem, 1.8vw, 1.5rem);
-	/* brand: 20px → 24px */
 	--fs-clock: clamp(2.5rem, 4.5vw, 3.625rem);
-	/* часы: 40px → 58px */
 	--fs-icon: clamp(1.125rem, 1.2vw, 1.25rem);
-	/* svg: 18px → 20px */
 	--fs-icon-sm: clamp(1rem, 1vw, 1.125rem);
-	/* svg мельче: 16px → 18px */
 
-	/* ============================================================
-	   ОТСТУПЫ И РАЗМЕРЫ (все фиксированные px)
-	   ============================================================ */
+	/* Отступы */
 	--gap-xs: 0.25rem;
 	--gap-sm: 0.5rem;
 	--gap-md: 0.75rem;
@@ -110,6 +65,9 @@
 	--pad-lg: 1rem;
 }
 
+/* ============================================================
+   БАЗОВЫЕ СБРОСЫ
+   ============================================================ */
 @view-transition {
 	navigation: auto;
 }
@@ -123,6 +81,12 @@
 	box-sizing: border-box;
 }
 
+html, body {
+	margin: 0;
+	padding: 0;
+	overflow-x: hidden; /* Убираем скролл, если таблица шире экрана */
+}
+
 html {
 	-webkit-text-size-adjust: 100%;
 	text-size-adjust: 100%;
@@ -133,7 +97,6 @@ body {
 	font-size: var(--fs-base);
 	line-height: 1.45;
 	color: var(--color-text);
-	margin: 0;
 	background: var(--color-bg-page);
 }
 
@@ -147,9 +110,11 @@ a:hover {
 	text-decoration: underline;
 }
 
+/* ============================================================
+   ОБЩАЯ СТРУКТУРА
+   ============================================================ */
 div.lrg {
 	max-width: 100rem;
-	/* 1600px */
 	margin: 0 auto;
 	background: var(--white);
 	padding: var(--pad-lg);
@@ -159,94 +124,42 @@ div.lrg2 {
 	width: auto !important;
 }
 
-.brand {
+h1 {
+	font-family: inherit;
+	font-size: var(--fs-h1);
+	font-weight: 700;
+	color: var(--color-text);
+	background: none;
 	display: flex;
 	gap: var(--gap-sm);
-	font-size: var(--fs-xl);
-	font-weight: 700;
-	letter-spacing: -0.01em;
-	background-image: linear-gradient(90deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
-	-webkit-background-clip: text;
-	background-clip: text;
-	color: transparent;
+	margin: 0 0 var(--pad-lg);
 }
 
-.brand:hover {
-	text-decoration: none;
-}
-
-.brand .ico {
-	width: 2.125rem;
-	/* 34px */
-	height: 2.125rem;
-	border-radius: var(--gap-md);
+h1 .arrow {
+	width: 1.625rem;
+	height: 1.625rem;
+	border-radius: 50%;
 	background: var(--color-primary-soft);
 	color: var(--color-primary);
-	display: flex;
+	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	flex-shrink: 0;
 }
 
-.brand .ico svg {
+h1 .arrow svg {
 	width: var(--fs-icon);
 	height: var(--fs-icon);
 }
 
-.top-toggles {
-	display: flex;
-	align-items: center;
-	gap: var(--gap-xs);
-	flex-wrap: wrap;
+h1 b {
+	font-weight: 700;
+	color: var(--color-text-strong);
 }
 
-.toggle-btn {
-	display: flex;
-	align-items: center;
-	gap: var(--gap-sm);
-	padding: var(--pad-sm) var(--pad-md);
-	border: 1px solid transparent;
-	border-radius: var(--gap-md);
-	background: var(--white);
-	color: var(--color-text-muted);
-	font-family: inherit;
-	font-weight: 600;
-	font-size: var(--fs-lg);
-	cursor: pointer;
-	flex-shrink: 0;
-	transition: background .15s, color .15s, border-color .15s;
-}
-
-.toggle-btn:hover {
-	color: var(--color-primary-hover);
-	background: var(--color-primary-softer);
-	border-color: var(--color-primary-soft);
-}
-
-.toggle-btn svg {
-	width: var(--fs-icon);
-	height: var(--fs-icon);
-	flex-shrink: 0;
-}
-
-.toggle-btn .ico-off {
-	display: none;
-}
-
-.toggle-btn.active {
-	color: var(--color-primary);
-	background: var(--color-primary-softer);
-	border-color: var(--color-primary-soft);
-}
-
-.toggle-btn.active .ico-on {
-	display: none;
-}
-
-.toggle-btn.active .ico-off {
-	display: block;
-}
-
+/* ============================================================
+   ШАПКА
+   ============================================================ */
 .sticky-head {
 	position: sticky;
 	top: 0;
@@ -262,16 +175,27 @@ div.lrg2 {
 	background: var(--white);
 }
 
-.top-head {
-	max-width: 100rem;
-	margin: 0 auto;
-	padding: var(--pad-lg) var(--pad-lg) var(--pad-sm);
+.head-top {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	flex-wrap: wrap;
+	gap: var(--gap-lg);
+	padding: var(--gap-xs) 0 var(--pad-sm);
 }
 
+.head-logo {
+	flex: 0 0 auto;
+	height: clamp(4rem, 10vw, 9.375rem);
+	width: auto;
+	max-width: 100%;
+	object-fit: contain;
+	display: block;
+	border-radius: var(--gap-sm);
+	padding: var(--gap-xs) var(--gap-sm);
+	background: var(--white);
+}
+
+/* Вкладки */
 nav.tabs {
 	display: flex;
 	justify-content: center;
@@ -322,7 +246,6 @@ nav.tabs span.cur {
 
 /* Скрыть/показать вкладки */
 @container style(--tab-index: off) {
-
 	nav.tabs a[data-tab="index"],
 	nav.tabs span.cur[data-tab="index"] {
 		display: none;
@@ -330,7 +253,6 @@ nav.tabs span.cur {
 }
 
 @container style(--tab-day: off) {
-
 	nav.tabs a[data-tab="day"],
 	nav.tabs span.cur[data-tab="day"] {
 		display: none;
@@ -338,7 +260,6 @@ nav.tabs span.cur {
 }
 
 @container style(--tab-week: off) {
-
 	nav.tabs a[data-tab="week"],
 	nav.tabs span.cur[data-tab="week"] {
 		display: none;
@@ -346,7 +267,6 @@ nav.tabs span.cur {
 }
 
 @container style(--tab-main: off) {
-
 	nav.tabs a[data-tab="main"],
 	nav.tabs span.cur[data-tab="main"] {
 		display: none;
@@ -354,7 +274,6 @@ nav.tabs span.cur {
 }
 
 @container style(--tab-totals: off) {
-
 	nav.tabs a[data-tab="totals"],
 	nav.tabs span.cur[data-tab="totals"] {
 		display: none;
@@ -362,7 +281,6 @@ nav.tabs span.cur {
 }
 
 @container style(--subtab-groups: off) {
-
 	.subnav a[data-subtab="groups"],
 	.subnav span.cur[data-subtab="groups"] {
 		display: none;
@@ -370,7 +288,6 @@ nav.tabs span.cur {
 }
 
 @container style(--subtab-teachers: off) {
-
 	.subnav a[data-subtab="teachers"],
 	.subnav span.cur[data-subtab="teachers"] {
 		display: none;
@@ -378,50 +295,13 @@ nav.tabs span.cur {
 }
 
 @container style(--subtab-rooms: off) {
-
 	.subnav a[data-subtab="rooms"],
 	.subnav span.cur[data-subtab="rooms"] {
 		display: none;
 	}
 }
 
-h1 {
-	font-family: inherit;
-	font-size: var(--fs-h1);
-	font-weight: 700;
-	color: var(--color-text);
-	background: none;
-	display: flex;
-	gap: var(--gap-sm);
-	margin: 0 0 var(--pad-lg);
-}
-
-h1 .arrow {
-	width: 1.625rem;
-	/* 26px */
-	height: 1.625rem;
-	border-radius: 50%;
-	background: var(--color-primary-soft);
-	color: var(--color-primary);
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	flex-shrink: 0;
-}
-
-h1 .arrow svg {
-	width: var(--fs-icon);
-	height: var(--fs-icon);
-}
-
-h1 b {
-	font-weight: 700;
-	color: var(--color-text-strong);
-}
-
-/* ============================================================
-   ПОДВКЛАДКИ
-   ============================================================ */
+/* Подвкладки */
 .subnav {
 	display: flex;
 	flex-wrap: wrap;
@@ -530,7 +410,6 @@ table.inf.no-borders th {
 }
 
 @media screen {
-
 	table.inf>tbody:first-child>tr:first-child>td,
 	table.inf>tbody:first-child>tr:first-child>th {
 		border-top: none;
@@ -585,7 +464,7 @@ td.urlt {
 	color: var(--color-text);
 	font-family: inherit;
 	font-size: var(--fs-small);
-	padding: var(--pad-sm);
+	padding: 0px;
 	border: 1px solid var(--color-border-light);
 }
 
@@ -600,7 +479,7 @@ td.vp {
 	font-size: var(--fs-lg);
 	padding: var(--pad-sm);
 	border: 1px solid var(--color-primary-soft);
-	font-weight: 600;
+	font-weight: 700;
 }
 
 td.vp img[src*="graf"] {
@@ -624,57 +503,6 @@ td.no {
 	background: var(--color-bg-neutral);
 	font-style: italic;
 }
-
-td.m0 {
-	font-size: var(--fs-small);
-	font-weight: 600;
-	background: var(--color-primary-softer);
-	padding: var(--pad-md);
-	border: 1px solid var(--color-border-light);
-}
-
-td.m0 a {
-	color: var(--color-text);
-}
-
-td.m0 ul {
-	margin: var(--gap-xs) 0 0;
-	padding-left: 1.125rem;
-}
-
-td.m1 {
-	background: var(--color-primary-softer);
-	color: var(--color-primary);
-	text-align: center;
-	vertical-align: top;
-	font-weight: 700;
-	padding: var(--pad-md);
-	border: 1px solid var(--color-primary-soft);
-}
-
-td.m2 {
-	background: var(--color-primary-soft);
-	text-align: center;
-	vertical-align: top;
-	font-weight: 700;
-	padding: var(--pad-md);
-	border: 1px solid var(--color-primary);
-}
-
-td.m2 a {
-	color: var(--color-text-strong);
-}
-
-td.m3 {
-	width: 0.375rem;
-}
-
-td.m4 {
-	width: 0.375rem;
-	background: var(--color-bg-neutral);
-}
-
-
 
 td.mu,
 td.mf,
@@ -721,12 +549,10 @@ table.inf td.hd[rowspan] {
 	white-space: normal;
 	overflow-wrap: break-word;
 	max-width: 6.25rem;
-	/* 100px */
 }
 
 table.inf td.hd[width="2%"] {
 	width: 2.5rem !important;
-	/* 40px */
 	min-width: 2.5rem;
 	white-space: normal;
 }
@@ -750,11 +576,14 @@ table.inf td.urlt {
 	overflow-wrap: break-word;
 	word-break: break-word;
 	max-width: 12.5rem;
-	/* 200px */
+}
+
+td.hd:has(> div.para-time) {
+	padding: 0; 
 }
 
 /* ============================================================
-   ЦВЕТОВЫЕ МОДИФИКАТОРЫ ЯЧЕЕК ТАБЛИЦ
+   ЦВЕТОВЫЕ МОДИФИКАТОРЫ
    ============================================================ */
 td.cell-amber {
 	background: var(--color-primary-softer) !important;
@@ -896,23 +725,23 @@ a.copy {
 	font-weight: 600;
 }
 
-.brand .lbl,
+/* ============================================================
+   АДАПТИВНОСТЬ: БАЗОВЫЙ ТЕКСТ
+   ============================================================ */
 nav.tabs .lbl,
 .subnav .lbl {
 	display: inline-block;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	min-width: 0;
 }
 
-.brand .lbl::first-letter,
 nav.tabs .lbl::first-letter,
 .subnav .lbl::first-letter {
 	text-transform: uppercase;
 }
 
-/* ============================================================
-   АДАПТИВНОСТЬ ТЕКСТА И СКРЫТИЕ ПОДПИСЕЙ
-   ============================================================ */
-.brand,
-.toggle-btn,
 nav.tabs a,
 nav.tabs span.cur,
 .subnav a,
@@ -921,8 +750,6 @@ nav.tabs span.cur,
 	flex-shrink: 1;
 }
 
-.top-head,
-.top-toggles,
 nav.tabs,
 .subnav {
 	flex-wrap: nowrap;
@@ -934,49 +761,14 @@ nav.tabs,
 }
 
 @container (max-width: 5.75rem) {
-
-	/* 92px */
 	.subnav .lbl {
 		display: none;
 	}
 }
 
-.brand .lbl,
-.toggle-btn .lbl,
-nav.tabs .lbl,
-.subnav .lbl {
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-	min-width: 0;
-}
-
 /* ============================================================
-   БЛОК ПОД ЗАГОЛОВКОМ: ЧАСЫ, ДАТА, СТАТУС
+   БЛОК С ЧАСАМИ
    ============================================================ */
-.head-top {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: var(--gap-lg);
-	padding: var(--gap-xs) 0 var(--pad-sm);
-
-}
-
-.head-logo {
-	flex: 0 0 auto;
-	height: clamp(4rem, 10vw, 9.375rem);
-	/* высота 150px: от 64px до 150px */
-	width: auto;
-	max-width: 100%;
-	object-fit: contain;
-	display: block;
-	border-radius: var(--gap-sm);
-	padding: var(--gap-xs) var(--gap-sm);
-	background: var(--white);
-}
-
-/* Макет: базовый случай (для белых экранов) */
 .head-slot {
 	display: grid;
 	grid-template-columns: 1fr auto;
@@ -993,10 +785,8 @@ nav.tabs .lbl,
 	background: var(--white);
 }
 
-/* Часы (левая колонка, первая строка) */
 .slot-left {
 	display: contents;
-	/* Раскрывает часы и дату как отдельные элементы в сетке */
 }
 
 #clock {
@@ -1018,7 +808,6 @@ nav.tabs .lbl,
 	color: var(--color-text-muted);
 }
 
-/* Статус (правая колонка, первая строка) */
 .slot-right {
 	grid-column: 2;
 	grid-row: 1 / span 2;
@@ -1033,7 +822,6 @@ nav.tabs .lbl,
 	max-width: 100%;
 }
 
-/* Прогресс-бар (третья строка, на всю ширину) */
 #bar {
 	grid-column: 1 / -1;
 	grid-row: 3;
@@ -1053,30 +841,18 @@ nav.tabs .lbl,
 	transition: width .4s ease;
 }
 
-td.hd:has(> div.para-time) {
-	padding: 0; 
-}
-
-td.ur {
-	padding: 0px;
-}
-
+/* ============================================================
+   МЕДИА-ЗАПРОСЫ
+   ============================================================ */
 @media screen and (max-width: 768px) {
-
 	html {
 		font-size: 12px;
 	}
 
-	/* Делает блок часов на всю ширину, чтобы не сжимался */
 	.head-slot {
 		padding: var(--pad-md);
 	}
 
-	.image {
-		width: 95%;
-	}
-
-	/* Часы в левой верхней ячей */
 	#clock {
 		grid-column: 1;
 		grid-row: 1;
@@ -1111,51 +887,32 @@ td.ur {
 		min-width: 7.5rem;
 		white-space: normal;
 	}
+
+	table.inf td.vp, 
+	table.inf td.hd {
+		font-size: 11px !important;
+		padding: 2px 4px !important;
+	}
+
+	table.inf td.hd {
+		white-space: normal !important;
+		word-break: break-word;
+		line-height: 1.2;
+	}
+
+	table.inf td {
+		word-wrap: break-word;
+		overflow-wrap: break-word;
+	}
+
+	table.inf td.vp[align="right"]:first-child {
+		width: 20px !important;
+	}
 }
 
 @media screen and (max-width: 480px) {
-
 	html {
 		font-size: 10px;
-	}
-
-	/* Делает блок часов на всю ширину, чтобы не сжимался */
-	.head-slot {
-		padding: var(--pad-md);
-	}
-
-	.image {
-		width: 95%;
-	}
-
-	/* Часы в левой верхней ячей */
-	#clock {
-		grid-column: 1;
-		grid-row: 1;
-	}
-
-	#date {
-		grid-column: 2;
-		grid-row: 1;
-		text-align: right;
-		align-self: center;
-	}
-
-	.slot-right {
-		grid-column: 1 / -1;
-		grid-row: 2;
-		text-align: left;
-		margin-top: var(--gap-xs);
-	}
-
-	#bar {
-		grid-column: 1 / -1;
-		grid-row: 3;
-		margin-top: var(--gap-xs);
-	}
-
-	nav.tabs svg {
-		display: none;
 	}
 
 	table.inf td.hd[width="15%"] {
