@@ -184,12 +184,9 @@
 				});
 
 				// Ширина колонки "Пара"
-				var hasAnyLessonInTable = table.querySelector("td.ur, td.urlt, td.vp") !== null;
-
 				table.querySelectorAll('td.hd[width="2%"]').forEach(function (td) {
 					if (td.textContent.trim() === "Пара") {
-						// Если во всей таблице нет ни одной пары, сжимаем колонку
-						td.setAttribute("width", hasAnyLessonInTable ? "15%" : "1%");
+						td.setAttribute("width", "15%");
 					}
 				});
 
