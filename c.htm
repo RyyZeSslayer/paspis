@@ -378,7 +378,7 @@
 				setInterval(update, 1000);
 			})();
 
-			// 6. Перестройка понедельника и расстановка времени
+						// 6. Универсальная перестройка понедельника и расстановка времени
 			(function () {
 				var table = document.querySelector("table.inf");
 				if (!table) return;
@@ -396,27 +396,35 @@
 					var isMonday = /Пн/i.test(headerCell.textContent || "");
 					var schedule = isMonday ? BELLS[1] : BELLS[2];
 
-					if (isMonday) {
-						// Собираем все реально существующие пары с их номерами и текстом
-						var lessonsMap = {};
+										if (isMonday) {
+						// 1. Собираем ТОЛЬКО строки с реальными парами, но сохраняем все ячейки строки (включая nul для подгрупп)
+						var lessons = [];
 						blockRows.forEach(function (r) {
 							var paraCell = Array.from(r.querySelectorAll("td.hd")).find(c => !c.hasAttribute("rowspan"));
 							if (!paraCell) return;
 
-							var discCell = r.querySelector("td.ur, td.urlt, td.vp");
-							if (discCell) {
-								var text = discCell.textContent;
-								// Пытаемся определить, к какому слоту относится пара (1-я или 6-я — это кур. час)
-								// Обычные пары имеют номера 1, 2, 3, 4, 5, 6 (в исходнике могут быть сдвинуты)
-								// Нам важно знать, есть ли вообще пара в этой строке.
-								// На скриншоте видно, что пары 1 и 2 есть. Значит, мы запишем их.
-								// Запишем все пары в массив в порядке их следования
-								lessonsMap[Object.keys(lessonsMap).length] = { discHtml: discCell.innerHTML, text: text };
-							}
+							var hasReal = r.querySelector("td.ur, td.urlt, td.vp") !== null;
+							if (!hasReal) return;
+
+							var discCells = Array.from(r.querySelectorAll("td.ur, td.urlt, td.vp, td.nul"));
+							if (discCells.length === 0) return;
+
+							lessons.push({
+								cells: discCells.map(function (c) {
+									return {
+										isEmpty: c.classList.contains('nul'),
+										html: c.innerHTML,
+										text: c.textContent,
+										colspan: c.getAttribute('colspan') || "1"
+									};
+								})
+							});
 						});
 
-						var lessons = Object.values(lessonsMap);
-						var isOnlyRazgovory = lessons.length === 1 && /Разговоры о важном/i.test(lessons[0].text);
+						// 2. Если только "Разговоры о важном" — сворачиваем день
+						var isOnlyRazgovory = lessons.length === 1 &&
+							lessons[0].cells.length === 1 &&
+							/Разговоры о важном/i.test(lessons[0].cells[0].text);
 
 						if (isOnlyRazgovory) {
 							var firstRow = blockRows[0];
@@ -454,24 +462,34 @@
 							continue;
 						}
 
+						// 3. Формируем сетку из 8 слотов
+						// Первый слот — Кур. час (Разговоры о важном)
+						var firstKurCells = (lessons[0] && lessons[0].cells.length === 1 && /Разговоры о важном/i.test(lessons[0].cells[0].text))
+							? lessons[0].cells
+							: [{ html: "&nbsp;", isEmpty: true, colspan: "2" }];
+
+						// Второй Кур. час — всегда пустой (если не пришёл из данных)
+						var secondKurCells = [{ html: "&nbsp;", isEmpty: true, colspan: "2" }];
+						if (lessons[0] && lessons[0].cells.length === 1 && /Разговоры о важном/i.test(lessons[0].cells[0].text)) {
+							secondKurCells = lessons[0].cells;
+						}
+
+						// Проверяем, есть ли хоть что-то непустое в ячейках Кур. часа
+						var hasFirstKur = firstKurCells.some(c => !c.isEmpty);
+						var hasSecondKur = secondKurCells.some(c => !c.isEmpty);
+
 						var finalLessons = [
-							{
-								isKur: true,
-								time: schedule[1],
-								discHtml: (lessons[0] && /Разговоры о важном/i.test(lessons[0].text)) ? lessons[0].discHtml : "&nbsp;",
-								isEmptyDisc: !(lessons[0] && /Разговоры о важном/i.test(lessons[0].text))
-							},
-							{ num: 1, time: schedule[2], discHtml: lessons[1] ? lessons[1].discHtml : "&nbsp;", isEmptyDisc: !lessons[1] },
-							{ num: 2, time: schedule[3], discHtml: lessons[2] ? lessons[2].discHtml : "&nbsp;", isEmptyDisc: !lessons[2] },
-							{ num: 3, time: schedule[4], discHtml: lessons[3] ? lessons[3].discHtml : "&nbsp;", isEmptyDisc: !lessons[3] },
-							{ num: 4, time: schedule[5], discHtml: lessons[4] ? lessons[4].discHtml : "&nbsp;", isEmptyDisc: !lessons[4] },
-
-							{ isKur: true, time: schedule[6], discHtml: (lessons[0] && /Разговоры о важном/i.test(lessons[0].text)) ? lessons[0].discHtml : "&nbsp;", isEmptyDisc: !(lessons[0] && /Разговоры о важном/i.test(lessons[0].text)) },
-
-							{ num: 5, time: schedule[7], discHtml: lessons[5] ? lessons[5].discHtml : "&nbsp;", isEmptyDisc: !lessons[5] },
-							{ num: 6, time: schedule[8], discHtml: lessons[6] ? lessons[6].discHtml : "&nbsp;", isEmptyDisc: !lessons[6] }
+							{ isKur: true, time: schedule[1], cells: firstKurCells, isEmptyDisc: !hasFirstKur },
+							{ num: 1, time: schedule[2], cells: lessons[1] ? lessons[1].cells : [{ html: "&nbsp;", isEmpty: true, colspan: "2" }], isEmptyDisc: !lessons[1] || lessons[1].cells.every(c => c.isEmpty) },
+							{ num: 2, time: schedule[3], cells: lessons[2] ? lessons[2].cells : [{ html: "&nbsp;", isEmpty: true, colspan: "2" }], isEmptyDisc: !lessons[2] || lessons[2].cells.every(c => c.isEmpty) },
+							{ num: 3, time: schedule[4], cells: lessons[3] ? lessons[3].cells : [{ html: "&nbsp;", isEmpty: true, colspan: "2" }], isEmptyDisc: !lessons[3] || lessons[3].cells.every(c => c.isEmpty) },
+							{ num: 4, time: schedule[5], cells: lessons[4] ? lessons[4].cells : [{ html: "&nbsp;", isEmpty: true, colspan: "2" }], isEmptyDisc: !lessons[4] || lessons[4].cells.every(c => c.isEmpty) },
+							{ isKur: true, time: schedule[6], cells: secondKurCells, isEmptyDisc: !hasSecondKur },
+							{ num: 5, time: schedule[7], cells: lessons[5] ? lessons[5].cells : [{ html: "&nbsp;", isEmpty: true, colspan: "2" }], isEmptyDisc: !lessons[5] || lessons[5].cells.every(c => c.isEmpty) },
+							{ num: 6, time: schedule[8], cells: lessons[6] ? lessons[6].cells : [{ html: "&nbsp;", isEmpty: true, colspan: "2" }], isEmptyDisc: !lessons[6] || lessons[6].cells.every(c => c.isEmpty) }
 						];
 
+						// Очищаем блок и отрисовываем заново
 						blockRows.forEach(function (r) { if (r !== blockRows[0]) r.remove(); });
 						while (blockRows[0].cells.length > 1) blockRows[0].deleteCell(1);
 
@@ -486,10 +504,11 @@
 							var pCell = document.createElement("td");
 							pCell.className = "hd";
 							pCell.align = "center";
-
-							// ВОТ ТУТ ГЛАВНОЕ ИСПРАВЛЕНИЕ: пишем время только если есть дисциплина
 							if (lesson.isKur) {
-								pCell.innerHTML = "Кур. час<br><span>" + lesson.time.start + "–" + lesson.time.end + "</span>";
+								pCell.innerHTML = "Кур. час";
+								if (!lesson.isEmptyDisc) {
+									pCell.innerHTML += "<br><span>" + lesson.time.start + "–" + lesson.time.end + "</span>";
+								}
 							} else {
 								pCell.innerHTML = lesson.num;
 								if (!lesson.isEmptyDisc) {
@@ -498,18 +517,21 @@
 							}
 							targetRow.appendChild(pCell);
 
-							var dCell = document.createElement("td");
-							dCell.className = lesson.isEmptyDisc ? "nul" : "ur";
-							dCell.colSpan = 2;
-							dCell.align = "center";
-							dCell.innerHTML = lesson.discHtml;
-							targetRow.appendChild(dCell);
+							// Рендерим все ячейки дисциплины (с сохранением colspan/подгрупп)
+							lesson.cells.forEach(function (cellData) {
+								var dCell = document.createElement("td");
+								dCell.className = cellData.isEmpty ? "nul" : "ur";
+								if (cellData.colspan) dCell.colSpan = parseInt(cellData.colspan, 10);
+								dCell.align = "center";
+								dCell.innerHTML = cellData.html;
+								targetRow.appendChild(dCell);
+							});
 						});
 
 						headerCell.setAttribute("rowspan", finalLessons.length);
 
 					} else {
-						// Остальные дни (без изменений)
+						// Обычная обработка для всех остальных дней (Вт-Сб)
 						var validRows = [];
 						blockRows.forEach(function (r) {
 							var paraCell = Array.from(r.querySelectorAll("td.hd")).find(c => !c.hasAttribute("rowspan"));
@@ -533,23 +555,6 @@
 					}
 					i += span;
 				}
-			})();
-
-			// 7. Удаление 2 и 3 tbody (только для страниц с расписанием)
-			(function () {
-				var table = document.querySelector("table.inf");
-				if (!table) return;
-
-				// Проверяем заголовок h1, чтобы понять, это список или расписание
-				var h1 = document.querySelector(".lrg2 h1");
-				var isListPage = h1 && / по /i.test(h1.textContent);
-
-				// Если это страница со списком — ничего не удаляем
-				if (isListPage) return;
-
-				var tbodies = table.querySelectorAll("tbody");
-				if (tbodies[2]) tbodies[2].remove();
-				if (tbodies[1]) tbodies[1].remove();
 			})();
 
 			(function () {
